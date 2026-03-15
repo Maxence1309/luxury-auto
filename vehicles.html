@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nos Véhicules — Luxury Auto</title>
+  <meta name="description" content="Découvrez notre flotte de 12 véhicules d'exception: Lamborghini, Ferrari, Rolls-Royce, McLaren et plus encore.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/shared.css">
+  <style>
+    /* ── Filter bar ── */
+    .filter-bar {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 64px;
+      display: flex; align-items: center; gap: 20px;
+      flex-wrap: wrap;
+      position: sticky; top: 0;
+      z-index: 100;
+    }
+    .filter-cats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-right {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .filter-search {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: var(--ff-body);
+      font-size: .8rem;
+      padding: 9px 14px;
+      outline: none;
+      width: 200px;
+      transition: border-color .3s;
+    }
+    .filter-search:focus { border-color: var(--gold); }
+    .filter-search::placeholder { color: var(--muted); }
+    .filter-sort {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: var(--ff-body);
+      font-size: .75rem;
+      padding: 9px 28px 9px 12px;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+      transition: border-color .3s;
+    }
+    .filter-sort:focus { border-color: var(--gold); }
+    .filter-sort option { background: #111; }
+    .results-count {
+      font-size: .68rem; font-weight: 500;
+      letter-spacing: .15em; text-transform: uppercase;
+      color: var(--muted-hi);
+      white-space: nowrap;
+    }
+    .results-count span { color: var(--gold); }
+
+    /* ── Vehicles Grid ── */
+    .vehicles-page { padding: 64px; background: var(--bg); min-height: 60vh; }
+    .vehicles-grid-full {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+    }
+    .vcard { aspect-ratio: 3/4; }
+
+    .grid-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 0;
+      color: var(--muted-hi);
+    }
+    .grid-empty p {
+      font-family: var(--ff-display);
+      font-size: 2rem; font-weight: 300; font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .filter-bar { padding: 16px 40px; }
+      .vehicles-page { padding: 40px; }
+      .vehicles-grid-full { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .filter-bar { padding: 14px 24px; }
+      .filter-right { margin-left: 0; width: 100%; }
+      .filter-search { width: 100%; }
+      .vehicles-page { padding: 24px; }
+      .vehicles-grid-full { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-close" id="mobileClose">✕</button>
+    <a href="index.html">Accueil</a>
+    <a href="vehicles.html">Nos Véhicules</a>
+    <a href="services.html">Services</a>
+    <a href="about.html">À Propos</a>
+    <a href="contact.html">Contact</a>
+    <a href="reservation.html" style="color:var(--gold)">Réserver</a>
+  </nav>
+
+  <!-- Navigation -->
+  <nav class="nav" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-accent"></span>
+      Luxury Auto
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="vehicles.html">Nos Véhicules</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="about.html">À Propos</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="reservation.html" class="nav-cta"><span>Réserver</span></a></li>
+    </ul>
+    <div id="navAuthBadge"></div>
+    <button class="nav-burger" id="navBurger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Page Hero -->
+  <div class="page-hero" style="background-image: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1920&q=80');">
+    <div class="page-hero-inner">
+      <p class="page-hero-eyebrow">Notre Flotte</p>
+      <h1 class="page-hero-title">Véhicules <em>d'Exception</em></h1>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar" id="filterBar">
+    <div class="filter-cats" id="filterCats">
+      <button class="btn-ghost active" data-cat="Tous">Tous</button>
+      <button class="btn-ghost" data-cat="Supercar">Supercar</button>
+      <button class="btn-ghost" data-cat="Sport">Sport</button>
+      <button class="btn-ghost" data-cat="Grand Tourisme">Grand Tourisme</button>
+      <button class="btn-ghost" data-cat="Grand Luxe">Grand Luxe</button>
+      <button class="btn-ghost" data-cat="SUV Prestige">SUV Prestige</button>
+    </div>
+    <div class="filter-right">
+      <select class="filter-sort" id="filterSort">
+        <option value="default">Trier par défaut</option>
+        <option value="price-asc">Prix croissant</option>
+        <option value="price-desc">Prix décroissant</option>
+        <option value="rating">Mieux notés</option>
+        <option value="name">Nom A–Z</option>
+      </select>
+      <input type="text" class="filter-search" id="filterSearch" placeholder="Rechercher...">
+      <p class="results-count"><span id="resultsCount">12</span> véhicules</p>
+    </div>
+  </div>
+
+  <!-- Vehicles Grid -->
+  <section class="vehicles-page">
+    <div class="vehicles-grid-full" id="vehiclesGrid"></div>
+  </section>
+
+  <!-- CTA Banner -->
+  <div class="cta-banner" style="background: linear-gradient(180deg,rgba(7,7,7,.8)0%,rgba(7,7,7,.8)100%), url('https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1920&q=80') center/cover no-repeat;">
+    <p class="eyebrow" data-reveal="up">Service Conciergerie</p>
+    <h2 class="section-title" data-reveal="up" style="transition-delay:.08s">Besoin d'un Conseil <em>Personnalisé</em> ?</h2>
+    <p class="section-body" data-reveal="up" style="transition-delay:.16s; margin:16px auto 36px;">
+      Nos experts sont disponibles 24h/24 pour vous aider à choisir le véhicule parfait.
+    </p>
+    <div class="cta-actions" data-reveal="up" style="transition-delay:.24s">
+      <a href="contact.html" class="btn-gold">Nous contacter</a>
+      <a href="reservation.html" class="btn-outline">Réserver maintenant</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Luxury Auto</span>
+        <p class="footer-tagline">L'expérience automobile la plus raffinée. Chaque trajet devient un souvenir inoubliable.</p>
+        <div class="footer-socials">
+          <a href="#" class="soc" aria-label="LinkedIn">in</a>
+          <a href="#" class="soc" aria-label="Instagram">ig</a>
+          <a href="#" class="soc" aria-label="Facebook">fb</a>
+          <a href="#" class="soc" aria-label="YouTube">yt</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-title">Navigation</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="vehicles.html">Nos Véhicules</a></li>
+          <li><a href="services.html">Services Premium</a></li>
+          <li><a href="about.html">À Propos</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Catégories</p>
+        <ul class="footer-links">
+          <li><a href="vehicles.html">Supercars</a></li>
+          <li><a href="vehicles.html">Grand Luxe</a></li>
+          <li><a href="vehicles.html">SUV Prestige</a></li>
+          <li><a href="vehicles.html">Grand Tourisme</a></li>
+          <li><a href="vehicles.html">Sport</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li><a href="tel:+33123456789">+33 1 23 45 67 89</a></li>
+          <li><a href="mailto:contact@luxuryauto.fr">contact@luxuryauto.fr</a></li>
+          <li><a href="#">8 Av. des Champs-Élysées, 75008 Paris</a></li>
+        </ul>
+        <div style="margin-top:24px">
+          <p class="footer-col-title">Disponible 24h/24</p>
+          <p style="font-size:.73rem;color:var(--muted);line-height:1.7">Conciergerie dédiée tous les jours de l'année.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Luxury Auto. Tous droits réservés.</p>
+      <div class="footer-legal">
+        <a href="#">Mentions légales</a>
+        <a href="#">Confidentialité</a>
+        <a href="#">CGU</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let activeCategory = 'Tous';
+    let activeSort = 'default';
+    let searchQuery = '';
+
+    function getFilteredVehicles() {
+      let list = [...VEHICLES];
+      if (activeCategory !== 'Tous') {
+        list = list.filter(v => v.category === activeCategory);
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(v =>
+          v.brand.toLowerCase().includes(q) ||
+          v.model.toLowerCase().includes(q) ||
+          v.category.toLowerCase().includes(q)
+        );
+      }
+      switch (activeSort) {
+        case 'price-asc':  list.sort((a,b) => a.priceDay - b.priceDay); break;
+        case 'price-desc': list.sort((a,b) => b.priceDay - a.priceDay); break;
+        case 'rating':     list.sort((a,b) => b.rating - a.rating); break;
+        case 'name':       list.sort((a,b) => (a.brand+a.model).localeCompare(b.brand+b.model)); break;
+      }
+      return list;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('vehiclesGrid');
+      const list = getFilteredVehicles();
+      document.getElementById('resultsCount').textContent = list.length;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="grid-empty">
+          <p>Aucun véhicule trouvé</p>
+          <span style="font-size:.8rem;color:var(--muted)">Essayez de modifier vos filtres</span>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(v => `
+        <a href="vehicle-detail.html?id=${v.id}" class="vcard" data-reveal="up">
+          <img class="vcard-img" src="${v.image}" alt="${v.brand} ${v.model}" loading="lazy">
+          <div class="vcard-tag">${v.category}</div>
+          ${!v.available ? `
+            <div class="vcard-unavailable">
+              <div class="vcard-unavailable-badge">Indisponible</div>
+            </div>` : ''}
+          <div class="vcard-base">
+            <p class="vcard-brand">${v.brand}</p>
+            <h3 class="vcard-name">${v.model}</h3>
+            <p class="vcard-price">À partir de <strong>${formatPrice(v.priceDay)}</strong> / jour</p>
+          </div>
+          <div class="vcard-reveal">
+            <div class="vcard-specs">
+              <div class="spec"><p class="spec-k">Puissance</p><p class="spec-v">${v.power}</p></div>
+              <div class="spec"><p class="spec-k">0–100 km/h</p><p class="spec-v">${v.acceleration}</p></div>
+              <div class="spec"><p class="spec-k">Vitesse max</p><p class="spec-v">${v.topSpeed}</p></div>
+              <div class="spec"><p class="spec-k">Places</p><p class="spec-v">${v.seats}</p></div>
+            </div>
+            <div class="vcard-actions">
+              <span class="btn-sec">Détails</span>
+              <span class="btn-pri">${v.available ? 'Réserver' : 'Indisponible'}</span>
+            </div>
+          </div>
+        </a>`).join('');
+
+      initReveal();
+    }
+
+    // Filter category buttons
+    document.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat;
+        renderGrid();
+      });
+    });
+
+    // Sort
+    document.getElementById('filterSort').addEventListener('change', e => {
+      activeSort = e.target.value;
+      renderGrid();
+    });
+
+    // Search with debounce
+    let searchTimer;
+    document.getElementById('filterSearch').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchQuery = e.target.value.trim();
+        renderGrid();
+      }, 300);
+    });
+
+    // Check URL param for category pre-filter
+    const urlCat = new URLSearchParams(window.location.search).get('cat');
+    if (urlCat) {
+      activeCategory = urlCat;
+      document.querySelectorAll('[data-cat]').forEach(b => {
+        b.classList.toggle('active', b.dataset.cat === urlCat);
+      });
+    }
+
+    renderGrid();
+  </script>
+</body>
+</html>

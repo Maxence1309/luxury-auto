@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luxury Auto — Concept UI/UX · Portfolio</title>
+  <meta name="description" content="Luxury Auto — Concept UI/UX de location de véhicules de prestige. Projet fictif réalisé dans le cadre d'un portfolio de design.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/shared.css">
+
+  <style>
+    /* ─────────────────────────────────────────
+       DESIGN TOKENS — Noir + Argent
+    ───────────────────────────────────────── */
+    :root {
+      --bg:           #080808;
+      --bg2:          #0c0c0c;
+      --card:         #101010;
+
+      /* Argent — accent principal */
+      --silver:       #a8a8a8;
+      --silver-hi:    #cecece;
+      --silver-lo:    #5e5e5e;
+
+      /* Or — réservé aux CTA clés uniquement */
+      --gold:         #c9a84c;
+      --gold-hi:      #dfc070;
+      --gold-lo:      #8a6b28;
+
+      --white:        #edece8;
+      --muted:        #464646;
+      --muted-hi:     #888888;
+
+      /* Bordures neutres, sans teinte or */
+      --border:       rgba(255,255,255,.07);
+      --border-hi:    rgba(255,255,255,.14);
+
+      --ease:         cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-slow:    cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+      --ff-display:   'Cormorant Garamond', Georgia, serif;
+      --ff-editorial: 'Playfair Display', Georgia, serif;
+      --ff-body:      'Jost', 'Helvetica Neue', sans-serif;
+    }
+
+    /* ─────────────────────────────────────────
+       RESET
+    ───────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; cursor: none; font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--ff-body);
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: var(--ff-body); }
+    img { display: block; max-width: 100%; }
+
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--silver-lo); }
+
+    /* ─────────────────────────────────────────
+       GRAIN
+    ───────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9000;
+      opacity: .028;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    /* ─────────────────────────────────────────
+       CURSEUR
+    ───────────────────────────────────────── */
+    #cursor, #cursor-ring {
+      position: fixed; border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      will-change: left, top;
+    }
+    #cursor {
+      width: 5px; height: 5px;
+      background: var(--silver-hi);
+      transition: width .25s var(--ease), height .25s var(--ease);
+    }
+    #cursor-ring {
+      width: 32px; height: 32px;
+      border: 1px solid rgba(200,200,200,.3);
+      transition: width .45s var(--ease), height .45s var(--ease), border-color .3s ease;
+    }
+    #cursor.hov  { width: 12px; height: 12px; }
+    #cursor-ring.hov { width: 56px; height: 56px; border-color: rgba(200,200,200,.1); }
+
+    /* ─────────────────────────────────────────
+       NAVIGATION
+    ───────────────────────────────────────── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 30px 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: padding .6s var(--ease), background .6s ease, border-color .6s ease;
+      border-bottom: 1px solid transparent;
+    }
+    .nav.stuck {
+      padding: 18px 64px;
+      background: rgba(8,8,8,.94);
+      backdrop-filter: blur(28px);
+      border-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--ff-editorial);
+      font-size: 1.15rem; font-weight: 700;
+      letter-spacing: .16em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 14px;
+      color: var(--white);
+    }
+    .nav-logo-accent {
+      width: 22px; height: 1px;
+      background: var(--silver-lo); flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .67rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(237,236,232,.6);
+      position: relative; transition: color .3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 1px;
+      background: var(--silver);
+      transition: width .4s var(--ease);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      display: inline-flex; align-items: center;
+      padding: 11px 26px;
+      background: var(--gold);
+      font-size: .67rem; font-weight: 600;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--bg);
+      position: relative; overflow: hidden;
+    }
+    .nav-cta::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--white);
+      transform: translateX(-101%);
+      transition: transform .5s var(--ease);
+    }
+    .nav-cta span { position: relative; z-index: 1; }
+    .nav-cta:hover::before { transform: translateX(0); }
+    .nav-cta::after { display: none !important; }
+
+    .nav-burger {
+      display: none; flex-direction: column; gap: 6px;
+      cursor: pointer; padding: 4px;
+      background: none; border: none;
+    }
+    .nav-burger span {
+      display: block; width: 22px; height: 1px;
+      background: var(--white); transition: all .3s;
+    }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100svh; min-height: 680px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg,
+          rgba(8,8,8,.5) 0%,
+          rgba(8,8,8,.12) 32%,
+          rgba(8,8,8,.6) 68%,
+          rgba(8,8,8,1) 100%),
+        url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1920&q=80')
+        center / cover no-repeat;
+      will-change: transform;
+    }
+
+    /* lignes architecturales — argent */
+    .hero-lines {
+      position: absolute; inset: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .h-line {
+      position: absolute; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(210,210,210,.08) 40%, rgba(210,210,210,.08) 60%, transparent 100%);
+      animation: sweepH 11s ease-in-out infinite;
+    }
+    .h-line:nth-child(1) { top: 30%; animation-delay: 0s; }
+    .h-line:nth-child(2) { top: 55%; animation-delay: 3.5s; opacity: .55; }
+    .h-line:nth-child(3) { top: 73%; animation-delay: 7s; opacity: .3; }
+    .v-line {
+      position: absolute; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(180deg, transparent 0%, rgba(210,210,210,.06) 50%, transparent 100%);
+      animation: sweepV 8s ease-in-out infinite;
+    }
+    .v-line:nth-child(4) { left: 20%; animation-delay: 2s; }
+    .v-line:nth-child(5) { left: 80%; animation-delay: 5s; opacity: .45; }
+
+    @keyframes sweepH {
+      0%,100% { opacity: 0; transform: scaleX(.2) translateX(-40%); }
+      50%      { opacity: 1; transform: scaleX(1) translateX(0); }
+    }
+    @keyframes sweepV {
+      0%,100% { opacity: 0; }
+      50%     { opacity: 1; }
+    }
+
+    /* coins ornementaux — argent */
+    .hero-corner {
+      position: absolute; width: 50px; height: 50px;
+      border-color: rgba(210,210,210,.16);
+      border-style: solid; pointer-events: none;
+    }
+    .hero-corner.tl { top: 100px; left: 64px; border-width: 1px 0 0 1px; animation: cornerPulse 5s ease-in-out infinite; }
+    .hero-corner.tr { top: 100px; right: 64px; border-width: 1px 1px 0 0; animation: cornerPulse 5s ease-in-out infinite .8s; }
+    .hero-corner.bl { bottom: 120px; left: 64px; border-width: 0 0 1px 1px; animation: cornerPulse 5s ease-in-out infinite 1.6s; }
+    .hero-corner.br { bottom: 120px; right: 64px; border-width: 0 1px 1px 0; animation: cornerPulse 5s ease-in-out infinite 2.4s; }
+    @keyframes cornerPulse {
+      0%,100% { opacity: .16; }
+      50%     { opacity: .5; }
+    }
+
+    /* contenu */
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 0 24px;
+    }
+
+    .hero-pre {
+      font-size: .61rem; font-weight: 400;
+      letter-spacing: .5em; text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 22px;
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      opacity: 0; transform: translateY(14px);
+      animation: riseIn 1s var(--ease) .4s forwards;
+    }
+    .hero-pre::before, .hero-pre::after {
+      content: '';
+      width: 26px; height: 1px;
+      background: var(--silver-lo);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-family: var(--ff-editorial);
+      font-size: clamp(3.8rem, 8vw, 8rem);
+      font-weight: 700;
+      line-height: .92;
+      letter-spacing: .02em;
+    }
+    .hero-title .t1 {
+      display: block;
+      color: var(--white);
+      opacity: 0; transform: translateY(40px);
+      animation: riseIn 1.3s var(--ease) .6s forwards;
+    }
+    .hero-title .t2 {
+      display: block;
+      font-weight: 400; font-style: italic;
+      background: linear-gradient(120deg, var(--silver-lo) 0%, var(--silver) 40%, var(--silver-hi) 62%, var(--silver) 100%);
+      background-size: 250%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0; transform: translateY(40px);
+      animation: riseIn 1.3s var(--ease) .82s forwards, shimmer 7s ease-in-out 2.5s infinite;
+    }
+    @keyframes shimmer {
+      0%,100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    .hero-sub {
+      font-size: .74rem; font-weight: 300;
+      letter-spacing: .38em; text-transform: uppercase;
+      color: rgba(237,236,232,.52);
+      margin-top: 20px; margin-bottom: 50px;
+      opacity: 0; transform: translateY(14px);
+      animation: riseIn 1s var(--ease) 1.1s forwards;
+    }
+
+    /* barre de recherche — épurée, intégrée */
+    .hero-bar {
+      display: inline-flex; align-items: stretch;
+      border: 1px solid var(--border-hi);
+      background: rgba(8,8,8,.84);
+      backdrop-filter: blur(32px);
+      opacity: 0; transform: translateY(22px);
+      animation: riseIn 1s var(--ease) 1.35s forwards;
+    }
+    .hbar-field {
+      padding: 20px 30px;
+      border-right: 1px solid var(--border);
+      min-width: 175px;
+    }
+    .hbar-field:last-of-type { border-right: none; }
+    .hbar-label {
+      display: block;
+      font-size: .56rem; font-weight: 500;
+      letter-spacing: .3em; text-transform: uppercase;
+      color: var(--silver); margin-bottom: 6px;
+    }
+    .hbar-field input,
+    .hbar-field select {
+      background: transparent; border: none; outline: none;
+      color: var(--white);
+      font-family: var(--ff-body);
+      font-size: .8rem; font-weight: 400;
+      width: 100%;
+    }
+    .hbar-field select option { background: #111; }
+    .hbar-field input::-webkit-calendar-picker-indicator {
+      filter: brightness(0) saturate(100%) invert(68%) sepia(0%) saturate(0%);
+      opacity: .45; cursor: pointer;
+    }
+    .hbar-btn {
+      padding: 20px 42px;
+      background: var(--gold); border: none;
+      color: var(--bg);
+      font-size: .67rem; font-weight: 600;
+      letter-spacing: .2em; text-transform: uppercase;
+      cursor: pointer; transition: background .3s;
+      white-space: nowrap;
+    }
+    .hbar-btn:hover { background: var(--gold-hi); }
+
+    /* indicateur de défilement */
+    .hero-scroll-cue {
+      position: absolute; bottom: 36px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      opacity: 0;
+      animation: riseIn 1s ease 2.2s forwards;
+    }
+    .scroll-tick {
+      width: 1px; height: 48px;
+      background: linear-gradient(180deg, transparent, var(--silver), transparent);
+      animation: tickPulse 2.4s ease-in-out infinite;
+    }
+    .scroll-label {
+      font-size: .55rem; letter-spacing: .32em;
+      text-transform: uppercase; color: var(--muted-hi);
+      writing-mode: vertical-rl;
+    }
+    @keyframes tickPulse {
+      0%,100% { opacity: .22; transform: scaleY(.65); }
+      50%     { opacity: .75; transform: scaleY(1); }
+    }
+
+    @keyframes riseIn {
+      to { opacity: 1; transform: translate(0); }
+    }
+
+    /* ─────────────────────────────────────────
+       MARQUEE — sombre, raffiné
+    ───────────────────────────────────────── */
+    .marquee {
+      overflow: hidden;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .marquee-track {
+      display: inline-flex;
+      animation: ticker 28s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      font-size: .59rem; font-weight: 500;
+      letter-spacing: .34em; text-transform: uppercase;
+      color: var(--silver-lo);
+      padding: 0 38px;
+    }
+    .marquee-item::after { content: ' ·'; letter-spacing: 0; font-size: .52rem; color: var(--muted); }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─────────────────────────────────────────
+       UTILITAIRES SECTIONS
+    ───────────────────────────────────────── */
+    .section { padding: 120px 64px; }
+
+    .eyebrow {
+      font-size: .59rem; font-weight: 500;
+      letter-spacing: .42em; text-transform: uppercase;
+      color: var(--silver);
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 16px;
+    }
+    .eyebrow::before { content: ''; width: 30px; height: 1px; background: var(--silver-lo); }
+
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2.6rem, 4.8vw, 4.8rem);
+      font-weight: 300; line-height: .95;
+    }
+    .section-title em { font-style: italic; color: var(--silver-hi); }
+
+    .section-body {
+      font-size: .82rem; color: var(--muted-hi);
+      line-height: 1.9; max-width: 480px;
+    }
+
+    /* révélation au scroll */
+    [data-reveal] {
+      opacity: 0;
+      transition: opacity .9s var(--ease), transform .9s var(--ease);
+    }
+    [data-reveal="up"]    { transform: translateY(44px); }
+    [data-reveal="left"]  { transform: translateX(-44px); }
+    [data-reveal="right"] { transform: translateX(44px); }
+    [data-reveal].visible { opacity: 1; transform: translate(0); }
+
+    /* ─────────────────────────────────────────
+       VÉHICULES
+    ───────────────────────────────────────── */
+    .vehicles-section { background: var(--bg); }
+
+    .vehicles-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 72px;
+    }
+
+    .see-all {
+      font-size: .67rem; font-weight: 500;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--silver);
+      display: flex; align-items: center; gap: 10px;
+      transition: gap .3s, color .3s;
+    }
+    .see-all::after { content: '→'; font-size: .9rem; }
+    .see-all:hover { gap: 18px; color: var(--white); }
+
+    .vehicles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+    }
+
+    .vcard {
+      position: relative; overflow: hidden;
+      aspect-ratio: 3/4;
+      background: var(--card);
+      cursor: pointer;
+    }
+    .vcard-img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .9s var(--ease), filter .9s ease;
+      filter: brightness(.65) saturate(.7);
+    }
+    .vcard:hover .vcard-img {
+      transform: scale(1.07);
+      filter: brightness(.3) saturate(.4);
+    }
+
+    .vcard-tag {
+      position: absolute; top: 24px; right: 0;
+      background: rgba(0,0,0,.75);
+      border-left: 1px solid var(--border-hi);
+      color: var(--silver-hi);
+      font-size: .5rem; font-weight: 600;
+      letter-spacing: .24em; text-transform: uppercase;
+      padding: 6px 16px; z-index: 2;
+    }
+
+    .vcard-base {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 28px;
+      background: linear-gradient(to top, rgba(8,8,8,.97) 0%, rgba(8,8,8,.58) 55%, transparent 100%);
+      z-index: 2;
+      transition: transform .65s var(--ease);
+    }
+    .vcard:hover .vcard-base { transform: translateY(-120px); }
+
+    .vcard-brand {
+      font-size: .55rem; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--silver);
+      margin-bottom: 4px;
+    }
+    .vcard-name {
+      font-family: var(--ff-display);
+      font-size: 2.1rem; font-weight: 300; line-height: 1;
+    }
+    .vcard-price {
+      font-size: .7rem; color: var(--muted-hi); margin-top: 8px;
+    }
+    .vcard-price strong { color: var(--white); font-size: 1rem; font-weight: 400; }
+
+    .vcard-reveal {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 28px; z-index: 3;
+      transform: translateY(100%);
+      transition: transform .65s var(--ease);
+    }
+    .vcard:hover .vcard-reveal { transform: translateY(0); }
+
+    .vcard-specs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px; margin-bottom: 20px;
+    }
+    .spec {
+      border-left: 1px solid var(--border-hi);
+      padding-left: 10px;
+    }
+    .spec-k {
+      font-size: .51rem; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--silver);
+      margin-bottom: 2px;
+    }
+    .spec-v { font-size: .86rem; font-weight: 400; }
+
+    .vcard-actions { display: flex; gap: 2px; }
+    .btn-sec, .btn-pri {
+      flex: 1; padding: 13px;
+      font-size: .61rem; font-weight: 600;
+      letter-spacing: .15em; text-transform: uppercase;
+      cursor: pointer; border: none;
+      transition: background .3s;
+    }
+    .btn-sec {
+      background: rgba(255,255,255,.07);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .btn-sec:hover { background: rgba(255,255,255,.12); }
+    .btn-pri { background: var(--gold); color: var(--bg); }
+    .btn-pri:hover { background: var(--gold-hi); }
+
+    /* ─────────────────────────────────────────
+       POURQUOI NOUS
+    ───────────────────────────────────────── */
+    .why-section {
+      background: var(--bg2);
+      position: relative; overflow: hidden;
+    }
+    .why-section::before {
+      content: '';
+      position: absolute; top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(200,200,200,.022) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .why-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .why-header {
+      grid-column: 1 / -1;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding-bottom: 64px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 64px;
+    }
+
+    .why-item {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: 56px 1fr;
+      gap: 24px; align-items: start;
+    }
+    .why-item:nth-child(even) { padding-left: 60px; border-left: 1px solid var(--border); }
+    .why-item:last-child, .why-item:nth-last-child(2) { border-bottom: none; }
+
+    .why-num {
+      font-family: var(--ff-editorial);
+      font-size: 3rem; font-weight: 700; line-height: 1;
+      color: rgba(210,210,210,.07);
+    }
+    .why-ttl {
+      font-family: var(--ff-display);
+      font-size: 1.62rem; font-weight: 400; line-height: 1.06;
+      margin-bottom: 12px;
+    }
+    .why-txt { font-size: .8rem; color: var(--muted-hi); line-height: 1.9; }
+
+    /* ─────────────────────────────────────────
+       STATS
+    ───────────────────────────────────────── */
+    .stats-band {
+      padding: 0 64px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .stat {
+      padding: 60px 48px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat:last-child { border-right: none; }
+    .stat-n {
+      font-family: var(--ff-editorial);
+      font-size: clamp(2.8rem, 4.8vw, 5rem);
+      font-weight: 700; line-height: 1;
+      color: var(--white); margin-bottom: 8px;
+    }
+    .stat-l {
+      font-size: .59rem; font-weight: 500;
+      letter-spacing: .28em; text-transform: uppercase;
+      color: var(--muted-hi);
+    }
+
+    /* ─────────────────────────────────────────
+       SERVICES
+    ───────────────────────────────────────── */
+    .services-section { background: var(--bg); }
+
+    .services-layout {
+      display: grid; grid-template-columns: 380px 1fr;
+      gap: 100px; align-items: start;
+      margin-top: 80px;
+    }
+
+    .services-intro .link-gold {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-top: 36px;
+      font-size: .67rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--silver);
+      transition: gap .3s, color .3s;
+    }
+    .services-intro .link-gold:hover { gap: 18px; color: var(--white); }
+
+    .services-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .scard {
+      background: var(--card);
+      padding: 36px;
+      position: relative; overflow: hidden;
+      transition: background .4s;
+    }
+    .scard::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px; background: var(--silver);
+      transition: width .55s var(--ease);
+    }
+    .scard:hover { background: #141414; }
+    .scard:hover::after { width: 100%; }
+
+    .scard-icon {
+      width: 28px; height: 28px;
+      color: var(--silver);
+      margin-bottom: 22px;
+    }
+    .scard-name {
+      font-family: var(--ff-display);
+      font-size: 1.45rem; font-weight: 400;
+      margin-bottom: 10px;
+    }
+    .scard-desc { font-size: .77rem; color: var(--muted-hi); line-height: 1.9; }
+
+    /* ─────────────────────────────────────────
+       TÉMOIGNAGES
+    ───────────────────────────────────────── */
+    .testimonials-section {
+      background: var(--bg2);
+      overflow: hidden;
+    }
+
+    .testi-layout {
+      display: grid; grid-template-columns: 240px 1fr;
+      gap: 80px; align-items: start;
+      margin-top: 64px;
+    }
+
+    .testi-nav-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: padding .3s;
+    }
+    .testi-nav-item.on {
+      padding-left: 18px;
+      border-left: 2px solid var(--silver);
+      margin-left: -2px;
+    }
+    .tni-name { font-size: .8rem; font-weight: 500; margin-bottom: 3px; }
+    .tni-role { font-size: .66rem; color: var(--muted); letter-spacing: .08em; }
+
+    .testi-display {
+      transition: opacity .45s ease, transform .45s var(--ease);
+    }
+    .testi-display.fade { opacity: 0; transform: translateX(20px); }
+
+    .quote-glyph {
+      font-family: var(--ff-display);
+      font-size: 6.5rem; line-height: .5;
+      color: var(--silver); opacity: .1;
+      margin-bottom: 24px; user-select: none;
+    }
+    .quote-body {
+      font-family: var(--ff-display);
+      font-size: clamp(1.32rem, 2.5vw, 2.15rem);
+      font-weight: 300; font-style: italic;
+      line-height: 1.5;
+      color: var(--white);
+      margin-bottom: 36px;
+    }
+    .quote-author {
+      display: flex; align-items: center; gap: 18px;
+    }
+    .qa-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%; object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .qa-name { font-size: .8rem; font-weight: 500; }
+    .qa-detail { font-size: .66rem; color: var(--muted-hi); margin-top: 2px; }
+    .qa-stars { color: var(--silver); font-size: .68rem; letter-spacing: 3px; margin-top: 4px; opacity: .65; }
+
+    /* ─────────────────────────────────────────
+       BANNIÈRE CTA
+    ───────────────────────────────────────── */
+    .cta-banner {
+      position: relative; overflow: hidden;
+      padding: 120px 64px;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(8,8,8,.82) 0%, rgba(8,8,8,.82) 100%),
+        url('https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1920&q=80')
+        center / cover no-repeat;
+    }
+    .cta-banner .eyebrow { justify-content: center; }
+    .cta-banner .eyebrow::before { display: none; }
+    .cta-banner .section-title { text-align: center; margin: 0 auto 12px; }
+    .cta-banner .section-body { text-align: center; margin: 0 auto 40px; }
+
+    .cta-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 40px;
+      background: var(--gold); color: var(--bg);
+      font-size: .7rem; font-weight: 600;
+      letter-spacing: .2em; text-transform: uppercase;
+      border: none; cursor: pointer;
+      transition: background .3s;
+    }
+    .btn-gold:hover { background: var(--gold-hi); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 40px;
+      background: transparent; color: var(--white);
+      font-size: .7rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,.18); cursor: pointer;
+      font-family: var(--ff-body);
+      transition: border-color .3s, color .3s;
+    }
+    .btn-outline:hover { border-color: var(--silver); color: var(--silver-hi); }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background: #050505;
+      padding: 80px 64px 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px; margin-bottom: 60px;
+    }
+
+    .footer-logo {
+      font-family: var(--ff-editorial);
+      font-size: 1.55rem; font-weight: 700;
+      letter-spacing: .1em;
+      display: block; margin-bottom: 16px;
+    }
+    .footer-tagline {
+      font-size: .75rem; color: var(--muted);
+      line-height: 1.9; max-width: 260px;
+      margin-bottom: 28px;
+    }
+    .footer-socials { display: flex; gap: 10px; }
+    .soc {
+      width: 34px; height: 34px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .64rem; color: var(--muted-hi);
+      transition: border-color .3s, color .3s;
+    }
+    .soc:hover { border-color: var(--silver); color: var(--silver); }
+
+    .footer-col-title {
+      font-size: .58rem; font-weight: 600;
+      letter-spacing: .32em; text-transform: uppercase;
+      color: var(--silver-lo);
+      margin-bottom: 22px;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .footer-links a {
+      font-size: .75rem; color: var(--muted);
+      display: flex; align-items: center; gap: 7px;
+      transition: color .3s;
+    }
+    .footer-links a::before {
+      content: '—'; color: var(--silver-lo);
+      font-size: .5rem; opacity: 0;
+      transition: opacity .3s;
+    }
+    .footer-links a:hover { color: var(--white); }
+    .footer-links a:hover::before { opacity: 1; }
+
+    .footer-bottom {
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-bottom-row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy { font-size: .68rem; color: var(--muted); }
+    .footer-legal { display: flex; gap: 24px; }
+    .footer-legal a {
+      font-size: .66rem; color: var(--muted);
+      transition: color .3s;
+    }
+    .footer-legal a:hover { color: var(--silver); }
+
+    /* mention portfolio */
+    .footer-disclaimer {
+      text-align: center;
+      font-size: .58rem;
+      color: var(--silver-lo);
+      letter-spacing: .2em; text-transform: uppercase;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      opacity: .65;
+    }
+
+    /* ─────────────────────────────────────────
+       NAV MOBILE
+    ───────────────────────────────────────── */
+    .mobile-nav {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 490;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 28px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .4s ease;
+    }
+    .mobile-nav.open { opacity: 1; pointer-events: all; }
+    .mobile-nav a {
+      font-family: var(--ff-display);
+      font-size: 2.8rem; font-weight: 300; font-style: italic;
+      color: var(--white); transition: color .3s;
+    }
+    .mobile-nav a:hover { color: var(--silver-hi); }
+    .mobile-close {
+      position: absolute; top: 28px; right: 32px;
+      background: none; border: none; cursor: pointer;
+      font-size: 1.4rem; color: var(--white);
+    }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .section { padding: 90px 40px; }
+      .nav, .nav.stuck { padding-left: 40px; padding-right: 40px; }
+      .stats-band { padding: 0 40px; }
+      .hero-corner.tl, .hero-corner.bl { left: 40px; }
+      .hero-corner.tr, .hero-corner.br { right: 40px; }
+
+      .vehicles-grid { grid-template-columns: 1fr 1fr; }
+      .vehicles-grid .vcard:last-child { grid-column: span 2; aspect-ratio: 16/7; }
+
+      .why-inner { gap: 0; }
+      .why-item:nth-child(even) { padding-left: 40px; }
+
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat { border-bottom: 1px solid var(--border); }
+      .stat:nth-child(2) { border-right: none; }
+
+      .services-layout { grid-template-columns: 1fr; gap: 50px; }
+
+      .testi-layout { grid-template-columns: 1fr; }
+      .testi-nav { display: flex; gap: 0; overflow-x: auto; padding-bottom: 16px; }
+      .testi-nav-item { border-bottom: none; border-right: 1px solid var(--border); padding: 12px 20px; white-space: nowrap; flex-shrink: 0; }
+      .testi-nav-item.on { border-left: none; border-bottom: 2px solid var(--silver); padding-left: 20px; margin-left: 0; }
+
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+      footer { padding: 60px 40px 36px; }
+    }
+
+    @media (max-width: 768px) {
+      .section { padding: 70px 24px; }
+      .nav { padding: 20px 24px; }
+      .nav.stuck { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .nav-burger { display: flex; }
+      .stats-band { padding: 0 24px; }
+      .hero-corner { display: none; }
+
+      .hero-bar { flex-direction: column; width: 92%; }
+      .hbar-field { border-right: none; border-bottom: 1px solid var(--border); }
+      .hbar-field:last-of-type { border-bottom: none; }
+
+      .vehicles-grid { grid-template-columns: 1fr; }
+      .vehicles-grid .vcard:last-child { grid-column: auto; aspect-ratio: 3/4; }
+      .vehicles-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+
+      .why-inner { grid-template-columns: 1fr; }
+      .why-item:nth-child(even) { padding-left: 0; border-left: none; }
+
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat { padding: 40px 24px; }
+      .stat:nth-child(2) { border-right: none; }
+      .stat:nth-child(3), .stat:nth-child(4) { border-top: 1px solid var(--border); }
+
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      footer { padding: 48px 24px 30px; }
+      .footer-bottom-row { flex-direction: column; gap: 16px; text-align: center; }
+      .footer-legal { flex-wrap: wrap; justify-content: center; }
+
+      .cta-banner { padding: 80px 24px; }
+
+      #cursor, #cursor-ring { display: none; }
+      html { cursor: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- nav mobile -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-close" id="mobileClose">✕</button>
+    <a href="index.html">Accueil</a>
+    <a href="vehicles.html">Nos Véhicules</a>
+    <a href="services.html">Services</a>
+    <a href="about.html">À Propos</a>
+    <a href="contact.html">Contact</a>
+    <a href="reservation.html" style="color:var(--gold)">Réserver</a>
+  </nav>
+
+  <!-- ────────────────────────────────────────
+       NAVIGATION
+  ──────────────────────────────────────────── -->
+  <nav class="nav" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-accent"></span>
+      Luxury Auto
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="vehicles.html">Nos Véhicules</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="about.html">À Propos</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="reservation.html" class="nav-cta"><span>Réserver</span></a></li>
+    </ul>
+    <div id="navAuthBadge"></div>
+    <button class="nav-burger" id="navBurger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ────────────────────────────────────────
+       HERO
+  ──────────────────────────────────────────── -->
+  <header class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+
+    <div class="hero-lines">
+      <div class="h-line"></div>
+      <div class="h-line"></div>
+      <div class="h-line"></div>
+      <div class="v-line"></div>
+      <div class="v-line"></div>
+    </div>
+
+    <div class="hero-corner tl"></div>
+    <div class="hero-corner tr"></div>
+    <div class="hero-corner bl"></div>
+    <div class="hero-corner br"></div>
+
+    <div class="hero-content">
+      <p class="hero-pre">Excellence &nbsp;·&nbsp; Prestige &nbsp;·&nbsp; Performance</p>
+
+      <h1 class="hero-title">
+        <span class="t1">Luxury</span>
+        <span class="t2">Auto</span>
+      </h1>
+
+      <p class="hero-sub">Location de véhicules d'exception</p>
+
+      <div class="hero-bar">
+        <div class="hbar-field">
+          <label class="hbar-label">Prise en charge</label>
+          <input type="date">
+        </div>
+        <div class="hbar-field">
+          <label class="hbar-label">Restitution</label>
+          <input type="date">
+        </div>
+        <div class="hbar-field">
+          <label class="hbar-label">Catégorie</label>
+          <select>
+            <option value="">Tous les véhicules</option>
+            <option>Supercar</option>
+            <option>Berline de luxe</option>
+            <option>SUV Prestige</option>
+            <option>Cabriolet</option>
+          </select>
+        </div>
+        <button class="hbar-btn" onclick="heroSearch()">Rechercher</button>
+      </div>
+    </div>
+
+    <div class="hero-scroll-cue">
+      <span class="scroll-label">Défiler</span>
+      <div class="scroll-tick"></div>
+    </div>
+  </header>
+
+  <!-- marquee -->
+  <div class="marquee">
+    <div class="marquee-track" aria-hidden="true">
+      <span class="marquee-item">Lamborghini</span>
+      <span class="marquee-item">Ferrari</span>
+      <span class="marquee-item">Rolls-Royce</span>
+      <span class="marquee-item">Bentley</span>
+      <span class="marquee-item">Aston Martin</span>
+      <span class="marquee-item">Porsche</span>
+      <span class="marquee-item">McLaren</span>
+      <span class="marquee-item">Bugatti</span>
+      <span class="marquee-item">Maserati</span>
+      <span class="marquee-item">Lamborghini</span>
+      <span class="marquee-item">Ferrari</span>
+      <span class="marquee-item">Rolls-Royce</span>
+      <span class="marquee-item">Bentley</span>
+      <span class="marquee-item">Aston Martin</span>
+      <span class="marquee-item">Porsche</span>
+      <span class="marquee-item">McLaren</span>
+      <span class="marquee-item">Bugatti</span>
+      <span class="marquee-item">Maserati</span>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────
+       VÉHICULES
+  ──────────────────────────────────────────── -->
+  <section class="section vehicles-section">
+    <div class="vehicles-header">
+      <div data-reveal="up">
+        <p class="eyebrow">Notre Flotte</p>
+        <h2 class="section-title">Véhicules<br><em>d'Exception</em></h2>
+      </div>
+      <a href="vehicles.html" class="see-all" data-reveal="up">Voir toute la flotte</a>
+    </div>
+
+    <div class="vehicles-grid">
+
+      <a href="vehicle-detail.html?id=1" class="vcard" data-reveal="up" style="transition-delay:.05s">
+        <img class="vcard-img"
+          src="https://images.unsplash.com/photo-1566473965997-3de9c817e938?w=900&q=80"
+          alt="Lamborghini Huracán EVO" loading="lazy">
+        <div class="vcard-tag">Supercar</div>
+        <div class="vcard-base">
+          <p class="vcard-brand">Lamborghini</p>
+          <h3 class="vcard-name">Huracán EVO</h3>
+          <p class="vcard-price">À partir de <strong>1 490 €</strong> / jour</p>
+        </div>
+        <div class="vcard-reveal">
+          <div class="vcard-specs">
+            <div class="spec"><p class="spec-k">Puissance</p><p class="spec-v">640 ch</p></div>
+            <div class="spec"><p class="spec-k">0–100 km/h</p><p class="spec-v">2.9 s</p></div>
+            <div class="spec"><p class="spec-k">Vitesse max</p><p class="spec-v">325 km/h</p></div>
+            <div class="spec"><p class="spec-k">Moteur</p><p class="spec-v">V10 NA</p></div>
+          </div>
+          <div class="vcard-actions">
+            <span class="btn-sec">Détails</span>
+            <span class="btn-pri">Réserver</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="vehicle-detail.html?id=2" class="vcard" data-reveal="up" style="transition-delay:.15s">
+        <img class="vcard-img"
+          src="https://images.unsplash.com/photo-1598606105252-3e70708b8a7b?w=900&q=80"
+          alt="Ferrari 488 Pista" loading="lazy">
+        <div class="vcard-tag">Sport</div>
+        <div class="vcard-base">
+          <p class="vcard-brand">Ferrari</p>
+          <h3 class="vcard-name">488 Pista</h3>
+          <p class="vcard-price">À partir de <strong>1 890 €</strong> / jour</p>
+        </div>
+        <div class="vcard-reveal">
+          <div class="vcard-specs">
+            <div class="spec"><p class="spec-k">Puissance</p><p class="spec-v">720 ch</p></div>
+            <div class="spec"><p class="spec-k">0–100 km/h</p><p class="spec-v">2.85 s</p></div>
+            <div class="spec"><p class="spec-k">Vitesse max</p><p class="spec-v">340 km/h</p></div>
+            <div class="spec"><p class="spec-k">Moteur</p><p class="spec-v">V8 Bi-Turbo</p></div>
+          </div>
+          <div class="vcard-actions">
+            <span class="btn-sec">Détails</span>
+            <span class="btn-pri">Réserver</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="vehicle-detail.html?id=3" class="vcard" data-reveal="up" style="transition-delay:.25s">
+        <img class="vcard-img"
+          src="https://images.unsplash.com/photo-1696233016084-30c8345d85ff?w=900&q=80"
+          alt="Rolls-Royce Ghost" loading="lazy">
+        <div class="vcard-tag">Grand Luxe</div>
+        <div class="vcard-base">
+          <p class="vcard-brand">Rolls-Royce</p>
+          <h3 class="vcard-name">Ghost</h3>
+          <p class="vcard-price">À partir de <strong>2 200 €</strong> / jour</p>
+        </div>
+        <div class="vcard-reveal">
+          <div class="vcard-specs">
+            <div class="spec"><p class="spec-k">Puissance</p><p class="spec-v">571 ch</p></div>
+            <div class="spec"><p class="spec-k">0–100 km/h</p><p class="spec-v">4.8 s</p></div>
+            <div class="spec"><p class="spec-k">Moteur</p><p class="spec-v">V12 Bi-Turbo</p></div>
+            <div class="spec"><p class="spec-k">Places</p><p class="spec-v">5 passagers</p></div>
+          </div>
+          <div class="vcard-actions">
+            <span class="btn-sec">Détails</span>
+            <span class="btn-pri">Réserver</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ────────────────────────────────────────
+       POURQUOI NOUS CHOISIR
+  ──────────────────────────────────────────── -->
+  <section class="section why-section">
+    <div class="why-inner">
+
+      <div class="why-header">
+        <div data-reveal="up">
+          <p class="eyebrow">Nos Atouts</p>
+          <h2 class="section-title">Pourquoi<br><em>Nous Choisir</em></h2>
+        </div>
+        <p class="section-body" data-reveal="up" style="transition-delay:.1s">
+          Chaque détail est orchestré pour vous offrir une expérience digne des plus grands palaces — sur la route comme en dehors.
+        </p>
+      </div>
+
+      <div class="why-item" data-reveal="up" style="transition-delay:.05s">
+        <div class="why-num">01</div>
+        <div>
+          <h3 class="why-ttl">Flotte d'Exception</h3>
+          <p class="why-txt">Une sélection de véhicules de prestige rigoureusement choisis et entretenus selon les standards les plus exigeants. De la supercar à la berline grand luxe.</p>
+        </div>
+      </div>
+
+      <div class="why-item" data-reveal="up" style="transition-delay:.1s">
+        <div class="why-num">02</div>
+        <div>
+          <h3 class="why-ttl">Conciergerie Dédiée</h3>
+          <p class="why-txt">Un conseiller personnel vous accompagne à chaque étape. Livraison à domicile, hôtel ou aéroport. Votre expérience, orchestrée avec soin.</p>
+        </div>
+      </div>
+
+      <div class="why-item" data-reveal="up" style="transition-delay:.15s">
+        <div class="why-num">03</div>
+        <div>
+          <h3 class="why-ttl">Assurance Premium</h3>
+          <p class="why-txt">Couverture tous risques, franchise zéro disponible, assistance immédiate. Roulez l'esprit entièrement libre.</p>
+        </div>
+      </div>
+
+      <div class="why-item" data-reveal="up" style="transition-delay:.2s">
+        <div class="why-num">04</div>
+        <div>
+          <h3 class="why-ttl">Expérience Sur-Mesure</h3>
+          <p class="why-txt">Mariage, shooting, séminaire ou week-end d'exception — nous créons une expérience personnalisée qui va bien au-delà de la simple location.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ────────────────────────────────────────
+       STATS
+  ──────────────────────────────────────────── -->
+  <div class="stats-band">
+    <div class="stats-grid">
+      <div class="stat" data-reveal="up">
+        <div class="stat-n" data-count="200">0</div>
+        <p class="stat-l">Véhicules Disponibles</p>
+      </div>
+      <div class="stat" data-reveal="up" style="transition-delay:.08s">
+        <div class="stat-n" data-count="15">0</div>
+        <p class="stat-l">Destinations</p>
+      </div>
+      <div class="stat" data-reveal="up" style="transition-delay:.16s">
+        <div class="stat-n" data-count="10000">0</div>
+        <p class="stat-l">Locations Réalisées</p>
+      </div>
+      <div class="stat" data-reveal="up" style="transition-delay:.24s">
+        <div class="stat-n" data-count="8">0</div>
+        <p class="stat-l">Années d'Excellence</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────
+       SERVICES
+  ──────────────────────────────────────────── -->
+  <section class="section services-section">
+    <div class="services-layout">
+
+      <div class="services-intro" data-reveal="left">
+        <p class="eyebrow">Nos Services</p>
+        <h2 class="section-title" style="margin-bottom:20px">Une<br>Expérience<br><em>Totale</em></h2>
+        <p class="section-body">Bien plus que la location d'un véhicule. Une expérience premium pensée dans ses moindres détails, de la prise en charge à la restitution.</p>
+        <a href="services.html" class="link-gold">Tous nos services <span>→</span></a>
+      </div>
+
+      <div class="services-grid" data-reveal="right">
+
+        <div class="scard">
+          <svg class="scard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+          </svg>
+          <h3 class="scard-name">Chauffeur Privé</h3>
+          <p class="scard-desc">Profitez pleinement de votre trajet avec un chauffeur professionnel, discret et expérimenté, entièrement à votre service.</p>
+        </div>
+
+        <div class="scard">
+          <svg class="scard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <h3 class="scard-name">Événements</h3>
+          <p class="scard-desc">Mariage, défilé, gala... Nous créons des entrées mémorables pour vos moments les plus importants.</p>
+        </div>
+
+        <div class="scard">
+          <svg class="scard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.85 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.77 1.2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6.09 6.09l1.18-1.18a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          <h3 class="scard-name">Transfert Aéroport</h3>
+          <p class="scard-desc">Arrivée et départ en grande classe. Accueil personnalisé et trajet premium jusqu'à votre destination.</p>
+        </div>
+
+        <div class="scard">
+          <svg class="scard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+          <h3 class="scard-name">Corporate</h3>
+          <p class="scard-desc">Solutions sur-mesure pour les entreprises. Flotte dédiée, facturation centralisée, gestionnaire de compte attitré.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────────────────────────────────────
+       TÉMOIGNAGES
+  ──────────────────────────────────────────── -->
+  <section class="section testimonials-section">
+    <div data-reveal="up">
+      <p class="eyebrow">Témoignages</p>
+      <h2 class="section-title">Ils Nous<br><em>Font Confiance</em></h2>
+    </div>
+
+    <div class="testi-layout">
+
+      <div class="testi-nav" id="testiNav">
+        <div class="testi-nav-item on" data-idx="0">
+          <p class="tni-name">Alexandre M.</p>
+          <p class="tni-role">Entrepreneur · Paris</p>
+        </div>
+        <div class="testi-nav-item" data-idx="1">
+          <p class="tni-name">Sophia L.</p>
+          <p class="tni-role">Créatrice · Monaco</p>
+        </div>
+        <div class="testi-nav-item" data-idx="2">
+          <p class="tni-name">Thomas D.</p>
+          <p class="tni-role">Directeur · Lyon</p>
+        </div>
+      </div>
+
+      <div class="testi-display" id="testiDisplay" data-reveal="right">
+        <div class="quote-glyph">"</div>
+        <p class="quote-body" id="quoteBody">Une expérience absolument incomparable. La Ferrari était impeccable, la livraison à l'hôtel parfaite. Luxury Auto comprend ce que signifie le vrai luxe — subtil, discret, et absolument parfait.</p>
+        <div class="quote-author">
+          <img id="quoteAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80" alt="" class="qa-avatar" loading="lazy">
+          <div>
+            <p class="qa-name" id="quoteName">Alexandre M.</p>
+            <p class="qa-detail" id="quoteDetail">Ferrari 488 Pista · Week-end à Cannes</p>
+            <p class="qa-stars">★★★★★</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ────────────────────────────────────────
+       BANNIÈRE CTA
+  ──────────────────────────────────────────── -->
+  <div class="cta-banner">
+    <p class="eyebrow" data-reveal="up">Prêt à Vivre l'Expérience</p>
+    <h2 class="section-title" data-reveal="up" style="transition-delay:.08s">Réservez Votre<br><em>Véhicule Idéal</em></h2>
+    <p class="section-body" data-reveal="up" style="transition-delay:.16s; margin:16px auto 36px;">
+      Nos conseillers sont disponibles pour composer votre expérience sur-mesure.
+    </p>
+    <div class="cta-actions" data-reveal="up" style="transition-delay:.24s">
+      <a href="reservation.html" class="btn-gold">Réserver maintenant</a>
+      <a href="contact.html" class="btn-outline">Nous contacter</a>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────
+       FOOTER
+  ──────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-grid">
+
+      <div>
+        <span class="footer-logo">Luxury Auto</span>
+        <p class="footer-tagline">Une vision de l'automobile de prestige. Chaque trajet, une expérience conçue dans ses moindres détails.</p>
+        <div class="footer-socials">
+          <a href="#" class="soc" aria-label="LinkedIn">in</a>
+          <a href="#" class="soc" aria-label="Instagram">ig</a>
+          <a href="#" class="soc" aria-label="Facebook">fb</a>
+          <a href="#" class="soc" aria-label="YouTube">yt</a>
+        </div>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Navigation</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="vehicles.html">Nos Véhicules</a></li>
+          <li><a href="services.html">Services Premium</a></li>
+          <li><a href="about.html">À Propos</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Catégories</p>
+        <ul class="footer-links">
+          <li><a href="vehicles.html">Supercars</a></li>
+          <li><a href="vehicles.html">Grand Luxe</a></li>
+          <li><a href="vehicles.html">SUV Prestige</a></li>
+          <li><a href="vehicles.html">Grand Tourisme</a></li>
+          <li><a href="vehicles.html">Sport</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li><a href="#">+00 0 00 00 00 00</a></li>
+          <li><a href="#">contact@luxuryauto.exemple</a></li>
+          <li><a href="#">Paris, France — Adresse fictive</a></li>
+        </ul>
+        <div style="margin-top:24px">
+          <p class="footer-col-title">Disponible 24h/24</p>
+          <p style="font-size:.72rem;color:var(--muted);line-height:1.75">Conciergerie dédiée tous les jours de l'année.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-row">
+        <p class="footer-copy">© 2025 Luxury Auto. Tous droits réservés.</p>
+        <div class="footer-legal">
+          <a href="#">Mentions légales</a>
+          <a href="#">Confidentialité</a>
+          <a href="#">CGU</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+      <p class="footer-disclaimer">Concept UI/UX fictif &nbsp;·&nbsp; Projet réalisé dans le cadre d'un portfolio de design &nbsp;·&nbsp; Marque créée à des fins de démonstration</p>
+    </div>
+  </footer>
+
+  <!-- ────────────────────────────────────────
+       JAVASCRIPT
+  ──────────────────────────────────────────── -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // ── Curseur ────────────────────────────
+    const cur  = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cur.style.left = mx + 'px';
+      cur.style.top  = my + 'px';
+    });
+
+    (function loop() {
+      rx += (mx - rx) * .095;
+      ry += (my - ry) * .095;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+
+    document.querySelectorAll('a, button, .vcard, .scard, .testi-nav-item').forEach(el => {
+      el.addEventListener('mouseenter', () => { cur.classList.add('hov'); ring.classList.add('hov'); });
+      el.addEventListener('mouseleave', () => { cur.classList.remove('hov'); ring.classList.remove('hov'); });
+    });
+
+    // ── Navbar ─────────────────────────────
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('stuck', window.scrollY > 60);
+    }, { passive: true });
+
+    // ── Nav mobile ─────────────────────────
+    const mobileNav = document.getElementById('mobileNav');
+    document.getElementById('navBurger').addEventListener('click', () => mobileNav.classList.add('open'));
+    document.getElementById('mobileClose').addEventListener('click', () => mobileNav.classList.remove('open'));
+    mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+    // ── Parallaxe hero ─────────────────────
+    const heroBg = document.getElementById('heroBg');
+    const heroEl = document.getElementById('hero');
+    heroEl.addEventListener('mousemove', e => {
+      const r = heroEl.getBoundingClientRect();
+      const x = (e.clientX - r.width  / 2) / r.width;
+      const y = (e.clientY - r.height / 2) / r.height;
+      heroBg.style.transform = `scale(1.06) translate(${x * 18}px, ${y * 12}px)`;
+    });
+    heroEl.addEventListener('mouseleave', () => {
+      heroBg.style.transform = 'scale(1.06) translate(0,0)';
+    });
+
+    // ── Scroll reveal ──────────────────────
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el));
+
+    // ── Compteurs ──────────────────────────
+    function runCounter(el) {
+      const target = +el.dataset.count;
+      const dur = 2000;
+      const start = performance.now();
+      (function step(now) {
+        const p = Math.min((now - start) / dur, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(ease * target);
+        if (target >= 10000) {
+          el.textContent = (val / 1000).toFixed(val >= 10000 ? 0 : 1) + 'k+';
+        } else {
+          el.textContent = val + (target > 10 ? '+' : '');
+        }
+        if (p < 1) requestAnimationFrame(step);
+      })(start);
+    }
+
+    const countObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { runCounter(e.target); countObs.unobserve(e.target); }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
+
+    // ── Témoignages ────────────────────────
+    const testimonials = [
+      {
+        body: "Une expérience absolument incomparable. La Ferrari était impeccable, la livraison à l'hôtel parfaite. Luxury Auto comprend ce que signifie le vrai luxe — subtil, discret, et absolument parfait.",
+        name: "Alexandre M.",
+        detail: "Ferrari 488 Pista · Week-end à Cannes",
+        avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80"
+      },
+      {
+        body: "Pour mon anniversaire, j'avais réservé la Lamborghini Huracán. Ce fut une révélation. Le service est d'un niveau que j'attendais uniquement dans les palaces. Je ne louerai plus jamais ailleurs.",
+        name: "Sophia L.",
+        detail: "Lamborghini Huracán · Côte d'Azur",
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80"
+      },
+      {
+        body: "Nous avons utilisé Luxury Auto pour notre séminaire de direction. La flotte, la ponctualité et la discrétion ont impressionné tous nos cadres. Un partenaire que nous recommandons sans hésitation.",
+        name: "Thomas D.",
+        detail: "Flotte Corporate · Séminaire Direction",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80"
+      }
+    ];
+
+    const display     = document.getElementById('testiDisplay');
+    const quoteBody   = document.getElementById('quoteBody');
+    const quoteName   = document.getElementById('quoteName');
+    const quoteDetail = document.getElementById('quoteDetail');
+    const quoteAvatar = document.getElementById('quoteAvatar');
+    const navItems    = document.querySelectorAll('.testi-nav-item');
+
+    function showTestimonial(idx) {
+      display.classList.add('fade');
+      setTimeout(() => {
+        const t = testimonials[idx];
+        quoteBody.textContent   = t.body;
+        quoteName.textContent   = t.name;
+        quoteDetail.textContent = t.detail;
+        quoteAvatar.src         = t.avatar;
+        display.classList.remove('fade');
+      }, 400);
+      navItems.forEach((item, i) => item.classList.toggle('on', i === idx));
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => showTestimonial(+item.dataset.idx));
+    });
+
+    let tIdx = 0;
+    setInterval(() => {
+      tIdx = (tIdx + 1) % testimonials.length;
+      showTestimonial(tIdx);
+    }, 7000);
+
+    // ── Recherche hero ─────────────────────
+    function heroSearch() {
+      const category = document.querySelector('.hero-bar select')?.value || '';
+      const url = 'vehicles.html' + (category ? '?cat=' + encodeURIComponent(category) : '');
+      window.location.href = url;
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — Luxury Auto</title>
+  <meta name="description" content="Toutes les réponses à vos questions sur la location de véhicules de prestige Luxury Auto.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/shared.css">
+  <style>
+    .faq-wrap {
+      padding: 0 64px 100px;
+      background: var(--bg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .faq-intro {
+      padding: 64px 0 56px;
+    }
+
+    /* Category tabs */
+    .faq-cats {
+      display: flex; gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+    .faq-cat-btn {
+      padding: 14px 20px;
+      font-family: var(--ff-body);
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: .16em; text-transform: uppercase;
+      color: var(--muted-hi);
+      background: none; border: none; cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color .3s, border-color .3s;
+      white-space: nowrap;
+    }
+    .faq-cat-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .faq-cat-btn:hover { color: var(--white); }
+
+    /* Accordion */
+    .faq-category { display: none; }
+    .faq-category.active { display: block; }
+
+    .faq-cat-title {
+      font-family: var(--ff-display);
+      font-size: 1.8rem; font-weight: 300;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-cat-title em { font-style: italic; color: var(--gold); }
+
+    .accordion-item {
+      border-bottom: 1px solid var(--border);
+      transition: border-color .3s;
+    }
+    .accordion-item.open { border-color: var(--border-hi); }
+    .accordion-item.open { border-left: 2px solid var(--gold); padding-left: 0; margin-left: -2px; }
+
+    .accordion-trigger {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 20px 22px 24px;
+      background: none; border: none; cursor: pointer;
+      font-family: var(--ff-body);
+      text-align: left;
+      gap: 20px;
+    }
+    .accordion-q {
+      font-size: .9rem; font-weight: 400;
+      color: var(--white);
+      transition: color .3s;
+    }
+    .accordion-item.open .accordion-q { color: var(--gold); }
+    .accordion-icon {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+      color: var(--muted-hi);
+      position: relative;
+      transition: transform .4s var(--ease);
+    }
+    .accordion-icon::before, .accordion-icon::after {
+      content: '';
+      position: absolute;
+      background: currentColor;
+      border-radius: 1px;
+    }
+    .accordion-icon::before { width: 10px; height: 1px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .accordion-icon::after  { width: 1px; height: 10px; top: 50%; left: 50%; transform: translate(-50%,-50%); transition: transform .4s var(--ease), opacity .3s; }
+    .accordion-item.open .accordion-icon::after { transform: translate(-50%,-50%) rotate(90deg); opacity: 0; }
+    .accordion-item.open .accordion-icon { color: var(--gold); }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .5s cubic-bezier(0.16,1,0.3,1);
+    }
+    .accordion-item.open .accordion-body { max-height: 600px; }
+    .accordion-content {
+      padding: 0 24px 22px;
+      font-size: .83rem; color: var(--muted-hi);
+      line-height: 1.9;
+    }
+    .accordion-content a { color: var(--gold); }
+    .accordion-content ul {
+      list-style: none; margin-top: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .accordion-content ul li::before { content: '— '; color: var(--gold); }
+
+    @media (max-width: 1100px) {
+      .faq-wrap { padding: 0 40px 80px; }
+    }
+    @media (max-width: 768px) {
+      .faq-wrap { padding: 0 24px 60px; }
+      .faq-cats { gap: 0; }
+      .faq-cat-btn { padding: 12px 14px; font-size: .58rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-close" id="mobileClose">✕</button>
+    <a href="index.html">Accueil</a>
+    <a href="vehicles.html">Nos Véhicules</a>
+    <a href="services.html">Services</a>
+    <a href="about.html">À Propos</a>
+    <a href="contact.html">Contact</a>
+    <a href="reservation.html" style="color:var(--gold)">Réserver</a>
+  </nav>
+
+  <!-- Navigation -->
+  <nav class="nav" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-accent"></span>
+      Luxury Auto
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="vehicles.html">Nos Véhicules</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="about.html">À Propos</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="reservation.html" class="nav-cta"><span>Réserver</span></a></li>
+    </ul>
+    <div id="navAuthBadge"></div>
+    <button class="nav-burger" id="navBurger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Page Hero -->
+  <div class="page-hero" style="background-image: url('https://images.unsplash.com/photo-1563720360172-67b8f3dce741?w=1920&q=80');">
+    <div class="page-hero-inner">
+      <p class="page-hero-eyebrow">Questions Fréquentes</p>
+      <h1 class="page-hero-title">Tout Savoir sur <em>Luxury Auto</em></h1>
+    </div>
+  </div>
+
+  <div class="faq-wrap">
+    <div class="faq-intro" data-reveal="up">
+      <p class="section-body" style="max-width:600px">Retrouvez ci-dessous les réponses aux questions les plus fréquemment posées. Si vous ne trouvez pas la réponse à votre question, n'hésitez pas à <a href="contact.html" style="color:var(--gold)">nous contacter</a>.</p>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="faq-cats" data-reveal="up" style="transition-delay:.1s">
+      <button class="faq-cat-btn active" onclick="showCat('conditions', this)">Conditions de location</button>
+      <button class="faq-cat-btn" onclick="showCat('reservation', this)">Réservation & Paiement</button>
+      <button class="faq-cat-btn" onclick="showCat('vehicules', this)">Véhicules & Flotte</button>
+      <button class="faq-cat-btn" onclick="showCat('assurance', this)">Assurance & Responsabilité</button>
+      <button class="faq-cat-btn" onclick="showCat('services', this)">Services additionnels</button>
+    </div>
+
+    <!-- ── Catégorie 1 ── -->
+    <div class="faq-category active" id="cat-conditions">
+      <h2 class="faq-cat-title">Conditions de <em>Location</em></h2>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Quel est l'âge minimum pour louer un véhicule ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            L'âge minimum requis est de <strong>25 ans</strong> pour l'ensemble de notre flotte de prestige. Pour certains véhicules de la catégorie Supercar (Lamborghini Huracán, Ferrari 488 Pista, McLaren 720S), l'âge minimum est de <strong>28 ans</strong>.<br><br>
+            Des exceptions peuvent être accordées pour les conducteurs entre 21 et 24 ans, sous réserve d'une majoration de caution et d'une expérience de conduite démontrée. Contactez notre service client pour en discuter.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Depuis combien de temps le permis de conduire doit-il être valide ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Le permis de conduire doit être valide depuis <strong>au minimum 3 ans</strong>. Pour nos véhicules Supercar et Sport, nous exigeons <strong>5 ans minimum</strong> d'ancienneté de permis. Un permis de conduire international est requis pour les ressortissants hors Union Européenne.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Quel est le montant de la caution ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            La caution varie selon le véhicule loué, de <strong>10 000 €</strong> (Mercedes-AMG G 63) à <strong>35 000 €</strong> (Rolls-Royce Cullinan). Elle est bloquée sur votre carte bancaire au moment de la prise en charge et restituée intégralement dans un délai de <strong>5 jours ouvrés</strong> après la restitution du véhicule, sous réserve d'absence de dommages.<br><br>
+            Elle peut être réduite à zéro en souscrivant notre option Assurance Premium Zéro Franchise.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Quels documents sont nécessaires pour louer ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Pour finaliser votre location, vous aurez besoin des documents suivants :
+            <ul>
+              <li>Permis de conduire original en cours de validité</li>
+              <li>Passeport ou carte d'identité nationale</li>
+              <li>Carte bancaire au nom du conducteur principal (Visa, Mastercard ou Amex)</li>
+              <li>Justificatif de domicile de moins de 3 mois</li>
+              <li>Pour les véhicules Supercar : attestation d'assurance personnelle</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Peut-on rouler à l'étranger avec les véhicules ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Oui, la circulation est autorisée dans l'ensemble de l'Espace Économique Européen (EEE) ainsi qu'en Suisse, Monaco et Andorre, sans supplément. Pour d'autres destinations (Maroc, Turquie, etc.), veuillez nous contacter. Certains pays peuvent nécessiter un document de circulation supplémentaire fourni par nos soins.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Catégorie 2 ── -->
+    <div class="faq-category" id="cat-reservation">
+      <h2 class="faq-cat-title">Réservation &amp; <em>Paiement</em></h2>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Comment effectuer une réservation ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Vous pouvez réserver directement en ligne sur notre plateforme, disponible 24h/24. La réservation se fait en 4 étapes simples : choix du véhicule et des dates, sélection des options, création de compte ou connexion, et confirmation du paiement.<br><br>
+            Pour des demandes complexes (mariages, événements, flottes corporate), nous vous recommandons de <a href="contact.html">nous contacter directement</a> afin de bénéficier d'un accompagnement personnalisé.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Quels modes de paiement acceptez-vous ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Nous acceptons les cartes bancaires Visa, Mastercard et American Express. Pour les réservations supérieures à 5 000 €, le virement bancaire est également disponible. Les paiements en espèces ne sont pas acceptés. Toutes les transactions sont sécurisées par chiffrement SSL 256 bits.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Quelle est la politique d'annulation ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Notre politique d'annulation est la suivante :
+            <ul>
+              <li>Annulation 72h ou plus avant la prise en charge : remboursement intégral</li>
+              <li>Annulation entre 24h et 72h : remboursement à 50%</li>
+              <li>Annulation moins de 24h : aucun remboursement</li>
+              <li>No-show : facturation intégrale</li>
+            </ul>
+            En cas de force majeure documentée, nous étudions chaque cas individuellement.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Peut-on modifier sa réservation après confirmation ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Oui, les modifications sont possibles jusqu'à <strong>48h avant la prise en charge</strong>, sous réserve de disponibilité et sans frais de modification. Pour les modifications dans les 48h, un frais administratif de 50 € peut s'appliquer. Connectez-vous à votre espace compte pour modifier votre réservation, ou contactez notre concierge.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">La réservation en ligne est-elle sécurisée ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Absolument. Notre plateforme utilise un chiffrement SSL/TLS 256 bits pour toutes les transactions. Vos données de carte bancaire ne sont jamais stockées sur nos serveurs — elles transitent directement via notre partenaire de paiement certifié PCI-DSS niveau 1. Votre vie privée est notre priorité absolue.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Catégorie 3 ── -->
+    <div class="faq-category" id="cat-vehicules">
+      <h2 class="faq-cat-title">Véhicules &amp; <em>Flotte</em></h2>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Dans quel état sont les véhicules ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Tous nos véhicules sont préparés selon un protocole de contrôle en 47 points avant chaque location : vérification mécanique complète, nettoyage intérieur et extérieur professionnel, contrôle des niveaux, vérification des pneumatiques. Chaque véhicule est remis avec un plein de carburant.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Que se passe-t-il en cas de panne ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Notre service d'assistance est disponible <strong>24h/24, 7j/7</strong>. En cas de panne, contactez immédiatement notre hotline dédiée. Un technicien ou un véhicule de remplacement vous sera envoyé dans les meilleurs délais. La couverture assistance est incluse dans toutes nos locations.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Peut-on demander la livraison du véhicule ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Oui, la livraison à domicile ou à l'hôtel est disponible en option à <strong>250 € forfait</strong>. Ce service est disponible dans un rayon de 80 km autour de nos agences (Paris, Nice, Lyon, Monaco, Cannes). Nous livrons également dans les aéroports partenaires. La restitution peut se faire au même endroit ou dans une de nos agences.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Quelle est la politique kilométrique ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Chaque véhicule inclut un kilométrage journalier selon le modèle (de 250 à 500 km/jour). Les kilomètres supplémentaires sont facturés entre 2 € et 8 €/km selon le véhicule. L'option Kilométrage Illimité est disponible à partir de 200 €/jour et élimine toute contrainte kilométrique.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Catégorie 4 ── -->
+    <div class="faq-category" id="cat-assurance">
+      <h2 class="faq-cat-title">Assurance &amp; <em>Responsabilité</em></h2>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Quelle couverture d'assurance est incluse ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Toutes nos locations incluent une assurance responsabilité civile tiers illimitée et une couverture dommages avec franchise. La franchise varie de 3 000 € à 15 000 € selon le véhicule. Notre option Assurance Premium Zéro Franchise réduit la franchise à zéro.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Que se passe-t-il en cas d'accident ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            En cas d'accident, vous devez immédiatement contacter notre hotline 24h/24 et établir un constat amiable si un tiers est impliqué. Ne déplacez pas le véhicule si c'est dangereux. Votre responsabilité est limitée au montant de la franchise stipulée dans votre contrat. Conservez toutes les preuves et témoignages.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Le vol est-il couvert ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Oui, le vol est couvert par notre assurance avec franchise. En cas de vol, vous devez déposer une plainte auprès des autorités compétentes dans les 24h et nous en informer immédiatement. La franchise vol est identique à la franchise dommages de votre contrat. L'option Assurance Premium Zéro Franchise couvre également le vol.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Puis-je utiliser mon assurance personnelle ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Oui, si votre assurance personnelle inclut une extension véhicule de location, elle peut se substituer ou compléter notre couverture. Certaines cartes bancaires haut de gamme (Visa Infinite, Mastercard World Elite, Amex Platinum) offrent également une couverture complémentaire. Renseignez-vous auprès de votre banque avant la location.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Catégorie 5 ── -->
+    <div class="faq-category" id="cat-services">
+      <h2 class="faq-cat-title">Services <em>Additionnels</em></h2>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Comment fonctionne le service chauffeur privé ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Notre service chauffeur privé est disponible à 300 €/jour. Vous bénéficiez d'un chauffeur professionnel certifié VTC, formé aux codes du luxe et de la discrétion, disponible selon vos horaires. Le chauffeur peut être réservé pour une demi-journée, une journée complète ou toute la durée de votre location. L'option inclut le carburant et les parkings.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Proposez-vous des forfaits pour les mariages ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Oui, notre option événement/mariage à 500 € forfait inclut : décoration florale sur-mesure du véhicule, chauffeur en tenue de gala, 8 heures de disponibilité le jour J, coordination avec votre wedding planner, et déplacement dans un rayon de 100 km. Pour des besoins multi-véhicules ou des prestations plus importantes, nous établissons un devis personnalisé.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-q">Existe-t-il des offres pour les entreprises ?</span>
+          <span class="accordion-icon"></span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Absolument. Nos solutions Corporate offrent : facturation mensuelle consolidée, gestionnaire de compte dédié, tarifs dégressifs selon les volumes, réservations prioritaires, et flotte dédiée sur demande pour séminaires et events. Pour établir un partenariat corporate, contactez notre équipe commerciale à <a href="mailto:corporate@luxuryauto.fr">corporate@luxuryauto.fr</a>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-banner" style="background:linear-gradient(180deg,rgba(7,7,7,.8)0%,rgba(7,7,7,.8)100%),url('https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=1920&q=80') center/cover no-repeat;">
+    <p class="eyebrow" data-reveal="up">Vous avez d'autres questions ?</p>
+    <h2 class="section-title" data-reveal="up" style="transition-delay:.08s">Parlons de <em>votre Projet</em></h2>
+    <p class="section-body" data-reveal="up" style="transition-delay:.16s;margin:16px auto 36px">
+      Notre équipe est disponible 24h/24 pour répondre à toutes vos questions.
+    </p>
+    <div class="cta-actions" data-reveal="up" style="transition-delay:.24s">
+      <a href="contact.html" class="btn-gold">Nous contacter</a>
+      <a href="vehicles.html" class="btn-outline">Voir notre flotte</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Luxury Auto</span>
+        <p class="footer-tagline">L'expérience automobile la plus raffinée. Chaque trajet devient un souvenir inoubliable.</p>
+        <div class="footer-socials">
+          <a href="#" class="soc">in</a>
+          <a href="#" class="soc">ig</a>
+          <a href="#" class="soc">fb</a>
+          <a href="#" class="soc">yt</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-title">Navigation</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="vehicles.html">Nos Véhicules</a></li>
+          <li><a href="services.html">Services Premium</a></li>
+          <li><a href="about.html">À Propos</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Aide</p>
+        <ul class="footer-links">
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="contact.html">Assistance</a></li>
+          <li><a href="#">Conditions de location</a></li>
+          <li><a href="#">Politique assurance</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li><a href="tel:+33123456789">+33 1 23 45 67 89</a></li>
+          <li><a href="mailto:contact@luxuryauto.fr">contact@luxuryauto.fr</a></li>
+          <li><a href="#">8 Av. des Champs-Élysées, 75008 Paris</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Luxury Auto. Tous droits réservés.</p>
+      <div class="footer-legal">
+        <a href="#">Mentions légales</a>
+        <a href="#">Confidentialité</a>
+        <a href="#">CGU</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function showCat(id, btn) {
+      document.querySelectorAll('.faq-category').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.faq-cat-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('cat-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function toggleAccordion(trigger) {
+      const item = trigger.closest('.accordion-item');
+      const isOpen = item.classList.contains('open');
+      // Close all in this category
+      trigger.closest('.faq-category').querySelectorAll('.accordion-item').forEach(el => {
+        el.classList.remove('open');
+      });
+      if (!isOpen) item.classList.add('open');
+    }
+  </script>
+</body>
+</html>

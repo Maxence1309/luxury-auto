@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>À Propos — Luxury Auto</title>
+  <meta name="description" content="L'histoire de Luxury Auto: 10 ans d'excellence dans la location de véhicules de prestige.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/shared.css">
+  <style>
+    /* Mission quote */
+    .mission-section {
+      padding: 100px 64px;
+      background: var(--bg2);
+      text-align: center;
+    }
+    .mission-quote {
+      font-family: var(--ff-display);
+      font-size: clamp(1.6rem, 3.5vw, 3rem);
+      font-weight: 300; font-style: italic;
+      line-height: 1.4;
+      color: var(--white);
+      max-width: 900px;
+      margin: 0 auto 32px;
+      position: relative;
+    }
+    .mission-quote::before, .mission-quote::after {
+      content: '"';
+      font-family: var(--ff-display);
+      font-size: 5rem; line-height: 0;
+      color: var(--gold); opacity: .18;
+      vertical-align: middle;
+      margin: 0 8px;
+    }
+    .mission-attr {
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: .35em; text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* Timeline */
+    .timeline-section {
+      padding: 100px 64px;
+      background: var(--bg);
+    }
+    .timeline {
+      position: relative;
+      margin-top: 64px;
+      padding-left: 48px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border-hi) 10%, var(--border-hi) 90%, transparent);
+    }
+    .tl-item {
+      position: relative;
+      padding-bottom: 52px;
+      padding-left: 40px;
+    }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute; left: -48px; top: 6px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--gold);
+      transform: translateX(-4px);
+    }
+    .tl-year {
+      font-size: .62rem; font-weight: 600;
+      letter-spacing: .3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .tl-title {
+      font-family: var(--ff-display);
+      font-size: 1.6rem; font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .tl-desc {
+      font-size: .82rem; color: var(--muted-hi);
+      line-height: 1.85; max-width: 600px;
+    }
+
+    /* Values */
+    .values-section {
+      padding: 100px 64px;
+      background: var(--bg2);
+    }
+    .values-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 64px;
+    }
+    .value-card {
+      background: var(--card);
+      padding: 48px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: background .4s;
+    }
+    .value-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transition: width .6s var(--ease);
+    }
+    .value-card:hover { background: #161616; }
+    .value-card:hover::after { width: 100%; }
+    .value-icon {
+      width: 48px; height: 48px;
+      margin-bottom: 24px;
+      color: var(--gold);
+    }
+    .value-title {
+      font-family: var(--ff-display);
+      font-size: 1.7rem; font-weight: 400;
+      margin-bottom: 14px;
+    }
+    .value-desc { font-size: .82rem; color: var(--muted-hi); line-height: 1.85; }
+
+    /* Team */
+    .team-section {
+      padding: 100px 64px;
+      background: var(--bg);
+    }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 3px; margin-top: 64px;
+    }
+    .team-card {
+      background: var(--card);
+      overflow: hidden;
+    }
+    .team-photo {
+      width: 100%; aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+      filter: saturate(.6);
+      transition: filter .6s, transform .6s var(--ease);
+    }
+    .team-card:hover .team-photo { filter: saturate(.85); transform: scale(1.03); }
+    .team-info {
+      padding: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .team-name {
+      font-family: var(--ff-display);
+      font-size: 1.3rem; font-weight: 400;
+      margin-bottom: 4px;
+    }
+    .team-role {
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* Stats */
+    .stats-section {
+      padding: 0 64px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .stats-inner {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .stat {
+      padding: 60px 48px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat:last-child { border-right: none; }
+    .stat-n {
+      font-family: var(--ff-display);
+      font-size: clamp(3rem, 5vw, 5.5rem);
+      font-weight: 300; line-height: 1;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .stat-l {
+      font-size: .62rem; font-weight: 500;
+      letter-spacing: .28em; text-transform: uppercase;
+      color: var(--muted-hi);
+    }
+
+    @media (max-width: 1100px) {
+      .mission-section { padding: 80px 40px; }
+      .timeline-section { padding: 80px 40px; }
+      .values-section { padding: 80px 40px; }
+      .values-grid { grid-template-columns: 1fr; gap: 2px; }
+      .team-section { padding: 80px 40px; }
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-section { padding: 0 40px; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .stat { border-bottom: 1px solid var(--border); }
+      .stat:nth-child(2) { border-right: none; }
+    }
+    @media (max-width: 768px) {
+      .mission-section { padding: 60px 24px; }
+      .timeline-section { padding: 60px 24px; }
+      .values-section { padding: 60px 24px; }
+      .team-section { padding: 60px 24px; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .stats-section { padding: 0 24px; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+      .stat { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-close" id="mobileClose">✕</button>
+    <a href="index.html">Accueil</a>
+    <a href="vehicles.html">Nos Véhicules</a>
+    <a href="services.html">Services</a>
+    <a href="about.html">À Propos</a>
+    <a href="contact.html">Contact</a>
+    <a href="reservation.html" style="color:var(--gold)">Réserver</a>
+  </nav>
+
+  <!-- Navigation -->
+  <nav class="nav" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-accent"></span>
+      Luxury Auto
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="vehicles.html">Nos Véhicules</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="about.html">À Propos</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="reservation.html" class="nav-cta"><span>Réserver</span></a></li>
+    </ul>
+    <div id="navAuthBadge"></div>
+    <button class="nav-burger" id="navBurger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Page Hero -->
+  <div class="page-hero" style="background-image: url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1920&q=80');">
+    <div class="page-hero-inner">
+      <p class="page-hero-eyebrow">Notre Histoire</p>
+      <h1 class="page-hero-title">L'Excellence <em>en Héritage</em></h1>
+    </div>
+  </div>
+
+  <!-- Mission -->
+  <div class="mission-section">
+    <blockquote class="mission-quote" data-reveal="fade">
+      Le luxe véritable ne se mesure pas au prix d'un véhicule, mais à la précision avec laquelle chaque instant de votre expérience a été pensé, orchestré et livré.
+    </blockquote>
+    <p class="mission-attr" data-reveal="up" style="transition-delay:.2s">— Fondateurs de Luxury Auto</p>
+  </div>
+
+  <!-- Notre Histoire - Timeline -->
+  <div class="timeline-section">
+    <div data-reveal="up">
+      <p class="eyebrow">Notre Parcours</p>
+      <h2 class="section-title">Une Décennie <em>d'Excellence</em></h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item" data-reveal="up" style="transition-delay:.05s">
+        <div class="tl-dot"></div>
+        <p class="tl-year">2015</p>
+        <h3 class="tl-title">La Fondation</h3>
+        <p class="tl-desc">Luxury Auto est fondée à Paris par deux passionnés d'automobile avec une vision simple : offrir une expérience de location qui rivalise avec les meilleurs palaces. Débuts avec 4 véhicules et un service concierge pionnier.</p>
+      </div>
+      <div class="tl-item" data-reveal="up" style="transition-delay:.10s">
+        <div class="tl-dot"></div>
+        <p class="tl-year">2017</p>
+        <h3 class="tl-title">L'Expansion Nationale</h3>
+        <p class="tl-desc">Ouverture de nos antennes à Nice, Lyon et Monaco. La flotte atteint 40 véhicules. Première collaboration avec le Grand Prix de Monaco et les hôtels du groupe LVMH.</p>
+      </div>
+      <div class="tl-item" data-reveal="up" style="transition-delay:.15s">
+        <div class="tl-dot"></div>
+        <p class="tl-year">2019</p>
+        <h3 class="tl-title">Le Service Conciergerie</h3>
+        <p class="tl-desc">Lancement de notre service de conciergerie 24h/7j avec chauffeurs dédiés. Partenariat exclusif avec plusieurs palaces parisiens. La flotte dépasse les 100 véhicules de prestige.</p>
+      </div>
+      <div class="tl-item" data-reveal="up" style="transition-delay:.20s">
+        <div class="tl-dot"></div>
+        <p class="tl-year">2021</p>
+        <h3 class="tl-title">La Référence Européenne</h3>
+        <p class="tl-desc">Extension aux marchés suisse, belge et monégasque. Luxury Auto devient la référence des locations de prestige en Europe francophone. Prix d'excellence service client 2021.</p>
+      </div>
+      <div class="tl-item" data-reveal="up" style="transition-delay:.25s">
+        <div class="tl-dot"></div>
+        <p class="tl-year">2023</p>
+        <h3 class="tl-title">L'Innovation Digitale</h3>
+        <p class="tl-desc">Refonte complète de notre plateforme digitale. Réservation en ligne 100% fluidifiée. Plus de 5 000 clients actifs, 200 véhicules en flotte et 10 000 expériences mémorables créées.</p>
+      </div>
+      <div class="tl-item" data-reveal="up" style="transition-delay:.30s">
+        <div class="tl-dot"></div>
+        <p class="tl-year">2025</p>
+        <h3 class="tl-title">L'Héritage Continue</h3>
+        <p class="tl-desc">Luxury Auto célèbre 10 ans d'excellence avec le lancement d'une collection exclusive de véhicules d'exception. Notre engagement : chaque location reste une expérience unique et inoubliable.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Valeurs -->
+  <div class="values-section">
+    <div data-reveal="up">
+      <p class="eyebrow">Ce Qui Nous Définit</p>
+      <h2 class="section-title">Nos <em>Valeurs</em></h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card" data-reveal="up" style="transition-delay:.05s">
+        <svg class="value-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="24" cy="24" r="20"/>
+          <path d="M24 14v10l6 4"/>
+        </svg>
+        <h3 class="value-title">Excellence sans Compromis</h3>
+        <p class="value-desc">Chaque véhicule de notre flotte est inspecté et préparé selon un protocole de 47 points avant chaque location. Aucun détail n'est laissé au hasard — de la propreté à la mécanique, en passant par les consommables.</p>
+      </div>
+      <div class="value-card" data-reveal="up" style="transition-delay:.12s">
+        <svg class="value-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M24 6l4 8 9 1.3-6.5 6.3 1.5 9L24 26l-8 4.6 1.5-9L11 15.3l9-1.3z"/>
+          <path d="M24 32v10M16 44h16"/>
+        </svg>
+        <h3 class="value-title">Discrétion Absolue</h3>
+        <p class="value-desc">Le vrai luxe est invisible. Notre équipe est formée aux codes de la haute discrétion. Vos données, vos déplacements et vos préférences ne sont jamais partagés. Confidentialité totale, sans exception.</p>
+      </div>
+      <div class="value-card" data-reveal="up" style="transition-delay:.19s">
+        <svg class="value-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M24 4C13 4 4 13 4 24s9 20 20 20 20-9 20-20S35 4 24 4z"/>
+          <path d="M24 14c-5.5 0-10 4.5-10 10s4.5 10 10 10 10-4.5 10-10"/>
+          <path d="M34 14l-6 10"/>
+        </svg>
+        <h3 class="value-title">Passion Authentique</h3>
+        <p class="value-desc">Nous ne louons pas simplement des voitures — nous partageons une passion. Chaque membre de notre équipe est un passionné d'automobile qui comprend ce que ressentir 640 chevaux sous le pied droit signifie vraiment.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team -->
+  <div class="team-section">
+    <div data-reveal="up">
+      <p class="eyebrow">Les Visages</p>
+      <h2 class="section-title">Notre <em>Équipe</em></h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card" data-reveal="up" style="transition-delay:.05s">
+        <img class="team-photo" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=80" alt="Alexandre Fontaine" loading="lazy">
+        <div class="team-info">
+          <p class="team-name">Alexandre Fontaine</p>
+          <p class="team-role">Fondateur & CEO</p>
+        </div>
+      </div>
+      <div class="team-card" data-reveal="up" style="transition-delay:.12s">
+        <img class="team-photo" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80" alt="Isabelle Moreau" loading="lazy">
+        <div class="team-info">
+          <p class="team-name">Isabelle Moreau</p>
+          <p class="team-role">Directrice des Opérations</p>
+        </div>
+      </div>
+      <div class="team-card" data-reveal="up" style="transition-delay:.19s">
+        <img class="team-photo" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Maxime Leclair" loading="lazy">
+        <div class="team-info">
+          <p class="team-name">Maxime Leclair</p>
+          <p class="team-role">Chef de Flotte</p>
+        </div>
+      </div>
+      <div class="team-card" data-reveal="up" style="transition-delay:.26s">
+        <img class="team-photo" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&q=80" alt="Camille Dubois" loading="lazy">
+        <div class="team-info">
+          <p class="team-name">Camille Dubois</p>
+          <p class="team-role">Responsable Conciergerie</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-section">
+    <div class="stats-inner">
+      <div class="stat" data-reveal="up">
+        <div class="stat-n" data-count="200">0</div>
+        <p class="stat-l">Véhicules en Flotte</p>
+      </div>
+      <div class="stat" data-reveal="up" style="transition-delay:.08s">
+        <div class="stat-n" data-count="10000">0</div>
+        <p class="stat-l">Clients Satisfaits</p>
+      </div>
+      <div class="stat" data-reveal="up" style="transition-delay:.16s">
+        <div class="stat-n" data-count="8">0</div>
+        <p class="stat-l">Ans d'Excellence</p>
+      </div>
+      <div class="stat" data-reveal="up" style="transition-delay:.24s">
+        <div class="stat-n" data-count="15">0</div>
+        <p class="stat-l">Pays Couverts</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-banner" style="background: linear-gradient(180deg,rgba(7,7,7,.8)0%,rgba(7,7,7,.8)100%), url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1920&q=80') center/cover no-repeat;">
+    <p class="eyebrow" data-reveal="up">Rejoignez l'Aventure</p>
+    <h2 class="section-title" data-reveal="up" style="transition-delay:.08s">Vivez <em>l'Expérience</em></h2>
+    <p class="section-body" data-reveal="up" style="transition-delay:.16s;margin:16px auto 36px">
+      10 ans d'excellence au service de votre plaisir. Il est temps de créer votre propre histoire.
+    </p>
+    <div class="cta-actions" data-reveal="up" style="transition-delay:.24s">
+      <a href="vehicles.html" class="btn-gold">Découvrir notre flotte</a>
+      <a href="contact.html" class="btn-outline">Nous contacter</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <span class="footer-logo">Luxury Auto</span>
+        <p class="footer-tagline">L'expérience automobile la plus raffinée. Chaque trajet devient un souvenir inoubliable.</p>
+        <div class="footer-socials">
+          <a href="#" class="soc">in</a>
+          <a href="#" class="soc">ig</a>
+          <a href="#" class="soc">fb</a>
+          <a href="#" class="soc">yt</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-title">Navigation</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="vehicles.html">Nos Véhicules</a></li>
+          <li><a href="services.html">Services Premium</a></li>
+          <li><a href="about.html">À Propos</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">À Propos</p>
+        <ul class="footer-links">
+          <li><a href="about.html">Notre Histoire</a></li>
+          <li><a href="about.html">Notre Équipe</a></li>
+          <li><a href="about.html">Nos Valeurs</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li><a href="tel:+33123456789">+33 1 23 45 67 89</a></li>
+          <li><a href="mailto:contact@luxuryauto.fr">contact@luxuryauto.fr</a></li>
+          <li><a href="#">8 Av. des Champs-Élysées, 75008 Paris</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Luxury Auto. Tous droits réservés.</p>
+      <div class="footer-legal">
+        <a href="#">Mentions légales</a>
+        <a href="#">Confidentialité</a>
+        <a href="#">CGU</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
